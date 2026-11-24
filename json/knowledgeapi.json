@@ -61372,6 +61372,16 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/offset"
+          },
+          {
+            "name": "includeUserSettings",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Include readable user settings, currently `stormLandingPageApplicationId`.\nSupported for `v >= 20211115`. When omitted or false, no user settings are fetched\nor returned. Enabling this parameter adds a settings lookup for each user;\nsettings service failures may fail the request. Settings the caller cannot read\nare omitted.\n"
           }
         ],
         "tags": [
@@ -61429,6 +61439,18 @@
       ],
       "get": {
         "operationId": "getUser",
+        "parameters": [
+          {
+            "name": "includeUserSettings",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Include readable user settings, currently `stormLandingPageApplicationId`.\nSupported for `v >= 20211115`. When omitted or false, no user settings are fetched\nor returned. Enabling this parameter adds a settings lookup for each user;\nsettings service failures may fail the request. Settings the caller cannot read\nare omitted.\n"
+          }
+        ],
         "tags": [
           "Account Settings"
         ],
@@ -97817,6 +97839,13 @@
                 }
               }
             }
+          },
+          "stormLandingPageApplicationId": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "nullable": true,
+            "description": "Application used as this user's Storm landing page. Available for v >= 20211115 when includeUserSettings=true and the caller can read the setting."
           }
         }
       },
@@ -97930,6 +97959,13 @@
                 }
               }
             }
+          },
+          "stormLandingPageApplicationId": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "nullable": true,
+            "description": "Application to use as this user's Storm landing page. Omit or send null to leave unset."
           }
         }
       },
@@ -98048,6 +98084,13 @@
                 }
               }
             }
+          },
+          "stormLandingPageApplicationId": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "nullable": true,
+            "description": "Application to use as this user's Storm landing page. Omit to preserve the current value; send null to clear."
           }
         }
       },

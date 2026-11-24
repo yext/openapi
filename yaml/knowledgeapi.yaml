@@ -91594,6 +91594,18 @@ paths:
       operationId: getUsers
       parameters:
         - $ref: '#/components/parameters/offset'
+        - name: includeUserSettings
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+          description: |
+            Include readable user settings, currently `stormLandingPageApplicationId`.
+            Supported for `v >= 20211115`. When omitted or false, no user settings are fetched
+            or returned. Enabling this parameter adds a settings lookup for each user;
+            settings service failures may fail the request. Settings the caller cannot read
+            are omitted.
       tags:
         - Account Settings
       summary: 'Users: List'
@@ -91634,6 +91646,19 @@ paths:
       - $ref: '#/components/parameters/userId'
     get:
       operationId: getUser
+      parameters:
+        - name: includeUserSettings
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+          description: |
+            Include readable user settings, currently `stormLandingPageApplicationId`.
+            Supported for `v >= 20211115`. When omitted or false, no user settings are fetched
+            or returned. Enabling this parameter adds a settings lookup for each user;
+            settings service failures may fail the request. Settings the caller cannot read
+            are omitted.
       tags:
         - Account Settings
       summary: 'Users: Get'
@@ -126195,6 +126220,12 @@ components:
                 description: An array of strings. Multiple users can have the same (source, identity) pair(s).
                 items:
                   type: string
+        stormLandingPageApplicationId:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+          description: Application used as this user's Storm landing page. Available for v >= 20211115 when includeUserSettings=true and the caller can read the setting.
     CreateUser:
       type: object
       properties:
@@ -126293,6 +126324,12 @@ components:
                 description: An array of strings. Multiple users can have the same (source, identity) pair(s).
                 items:
                   type: string
+        stormLandingPageApplicationId:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+          description: Application to use as this user's Storm landing page. Omit or send null to leave unset.
     CreateUserRequest:
       required:
         - id
@@ -126393,6 +126430,12 @@ components:
                 description: An array of strings. Multiple users can have the same (source, identity) pair(s).
                 items:
                   type: string
+        stormLandingPageApplicationId:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+          description: Application to use as this user's Storm landing page. Omit to preserve the current value; send null to clear.
     UpdateUserRequest:
       required:
         - id
