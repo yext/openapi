@@ -3,12 +3,12 @@
   "info": {
     "title": "Senders API",
     "version": "v1",
-    "description": "Use the Senders API to create the sender identities used by Yext Email. A sender defines the address recipients see and, optionally, the address they use to reply. Each sender must be associated with a Knowledge Graph Entity.\n\n## Before You Begin\n\nConfigure your sending domain before creating a sender. If the response has a `verificationStatus` of `SENDER_IDENTITY_STATUS_PENDING`, complete the verification email flow before sending. Sender verification and domain verification are separate requirements; both must satisfy your account's sending policy.\n\n## Authentication and Versioning\n\nSend requests to `https://api.yextapis.com` with your app's API key in the `api-key` header or `api_key` query parameter. Include one fixed `v` date, such as `20240401`, and set `Content-Type: application/json`. Use your account ID or `me` in the URL.\n\n## Entity Senders\n\nSet the required `email.entityId` to the exact Entity ID from Knowledge Graph. Omitting it or sending an empty string is invalid. Account-level sender creation is not supported through this API.\n\n## Response Format\n\nSuccessful responses contain `meta` and `response`. The sender's `name` contains its Yext-assigned UUID. Check `response.verificationStatus` to determine whether verification is still required. Timestamps use RFC 3339 strings. Omit optional request fields you are not setting rather than sending `null`.\n\nSee [Policies and Conventions](https://docs.yext.com/docs/managementapis/introduction/overview-policies-and-conventions/) and [Errors](https://docs.yext.com/docs/managementapis/introduction/errors/) for shared Management API guidance."
+    "description": "Use the Senders API to create and update the sender identities used by Yext Email. A sender defines the address recipients see and, optionally, the address they use to reply. Each sender must be associated with a Knowledge Graph Entity.\n\n## Before You Begin\n\nConfigure your sending domain before creating a sender. If the response has a `verificationStatus` of `SENDER_IDENTITY_STATUS_PENDING`, complete the verification email flow before sending. Sender verification and domain verification are separate requirements; both must satisfy your account's sending policy.\n\n## Authentication and Versioning\n\nSend requests to `https://api.yextapis.com` with your app's API key in the `api-key` header or `api_key` query parameter. Include one fixed `v` date, such as `20240401`, and set `Content-Type: application/json`. Use your account ID or `me` in the URL.\n\n## Entity Senders\n\nWhen creating a sender, set `email.entityId` to the exact Entity ID from Knowledge Graph. When updating a sender, use the UUID from the final segment of the `name` returned by Create. Both operations require Senders write access. Updates are available for Entity senders outside the sandbox sender set.\n\n## Response Format\n\nSuccessful responses contain `meta` and `response`. The sender's `name` contains its Yext-assigned UUID. Check `response.verificationStatus` to determine whether verification is still required. Timestamps use RFC 3339 strings. Omit optional request fields you are not setting rather than sending `null`.\n\nSee [Policies and Conventions](https://docs.yext.com/docs/managementapis/introduction/overview-policies-and-conventions/) and [Errors](https://docs.yext.com/docs/managementapis/introduction/errors/) for shared Management API guidance."
   },
   "tags": [
     {
       "name": "Senders",
-      "description": "Create Yext Email sender identities."
+      "description": "Create and update Yext Email sender identities."
     }
   ],
   "servers": [
@@ -137,6 +137,135 @@
           "in": "path",
           "required": true,
           "description": "External account ID, or `me` for the credential's own account.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/v2/accounts/{account}/mail/senders/{sender}": {
+      "patch": {
+        "summary": "Senders: Update",
+        "description": "Updates the From address and Reply-To settings of an existing Entity sender. Requires Senders write access to the account and Entity. Account-level and sandbox senders are ineligible for updates. Use the UUID from the final segment of the name returned by Create.\n\nOmit either email field to preserve its current value. A supplied replyTo object replaces both the address and the optional display name. The sender's name, channel, and Entity association are preserved.\n\nVerification defaults to `SENDER_VERIFICATION_MODE_REQUIRED`. Changing the normalized From address or saving a pending sender sends a verification email. A changed address is pending until verified, and any verification codes sent to the previous address expire immediately. A Reply-To edit on a verified sender preserves its status and timestamp when the From address stays the same, even if the domain is no longer verified. If the edit is saved but email delivery cannot be confirmed, the error reports that the edit was saved. Repeating a required update for a pending sender requests another verification email.\n\n`SENDER_VERIFICATION_MODE_SKIP` requires an active, provider-verified domain for the resulting From address and is unavailable in sandbox accounts. When eligible, it completes verification without sending email.\n\n**Change the From address**\n\n`{\"email\":{\"emailAddress\":\"notices@mail.example.com\"}}`\n\n**Replace Reply-To**\n\n`{\"email\":{\"replyTo\":{\"emailAddress\":\"service@example.com\",\"displayName\":\"Service Desk\"}}}`\n\n**Clear Reply-To**\n\n`{\"email\":{\"replyTo\":{}}}`\n\n**Request verification skip**\n\n`{\"email\":{\"emailAddress\":\"notices@mail.example.com\"},\"verificationMode\":\"SENDER_VERIFICATION_MODE_SKIP\"}`",
+        "operationId": "YextEmail_UpdateSender",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "YextEmail_UpdateSenderResponse",
+                  "type": "object",
+                  "required": [
+                    "meta",
+                    "response"
+                  ],
+                  "properties": {
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    },
+                    "response": {
+                      "$ref": "#/components/schemas/mailPublicSender"
+                    }
+                  }
+                },
+                "examples": {
+                  "response": {
+                    "value": {
+                      "meta": {
+                        "uuid": "7b4b7f0f-17cf-4bec-81b0-97a729f25e54",
+                        "errors": []
+                      },
+                      "response": {
+                        "name": "accounts/514581/senders/019a1234-5678-7000-8000-000000000003",
+                        "channel": "SENDER_CHANNEL_EMAIL",
+                        "email": {
+                          "emailAddress": "notices@mail.example.com",
+                          "entityId": "branch-nyc-001",
+                          "replyTo": {
+                            "emailAddress": "service@example.com",
+                            "displayName": "New York Service Desk"
+                          }
+                        },
+                        "verificationStatus": "SENDER_IDENTITY_STATUS_PENDING",
+                        "verifiedAt": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred. See `meta.errors` for the error code and message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "required": true,
+            "description": "API version date in YYYYMMDD format. Use one fixed date for your integration; supply this parameter once per request.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{8}$",
+              "default": "20240401"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/YextEmailPublicUpdateSenderBody"
+                  }
+                ],
+                "example": {
+                  "email": {
+                    "emailAddress": "notices@mail.example.com"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "tags": [
+          "Senders"
+        ],
+        "security": [
+          {
+            "api-key": []
+          },
+          {
+            "api_key": []
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "account",
+          "in": "path",
+          "required": true,
+          "description": "External account ID, or `me` for the credential's own account.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "sender",
+          "in": "path",
+          "required": true,
+          "description": "Yext-assigned resource UUID.",
           "schema": {
             "type": "string"
           }
@@ -401,6 +530,78 @@
           }
         },
         "title": "mailPublicSender"
+      },
+      "mailPublicSenderEmailUpdate": {
+        "type": "object",
+        "properties": {
+          "emailAddress": {
+            "type": "string",
+            "description": "From address. Omit to keep the current address."
+          },
+          "replyTo": {
+            "description": "Replaces the reply address and display name. Omit to keep both, or supply an empty object to clear both.",
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/mailReplyTo"
+                  }
+                ]
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          }
+        },
+        "title": "mailPublicSenderEmailUpdate"
+      },
+      "YextEmailPublicUpdateSenderBody": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/mailPublicSenderEmailUpdate"
+                  }
+                ]
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "verificationMode": {
+            "description": "Defaults to SENDER_VERIFICATION_MODE_REQUIRED.",
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/mailSenderVerificationMode"
+                  }
+                ]
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          }
+        },
+        "title": "YextEmailPublicUpdateSenderBody"
       }
     }
   }
