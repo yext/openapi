@@ -26,7 +26,8 @@ paths:
 
         Possible errors include:
 
-        * INVALID_ARGUMENT when the CID is malformed.
+        * INVALID_ARGUMENT when the CID is malformed or ScrapingServer returns
+          UNIMPLEMENTED for the Google Business Profile lookup.
         * ALREADY_EXISTS when a scan was created for the same CID in the account
           within the previous 60 minutes.
         * NOT_FOUND when the CID does not resolve to an accessible profile.
