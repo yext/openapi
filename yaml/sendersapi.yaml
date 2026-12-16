@@ -15,7 +15,9 @@ info:
 
     ## Entity Senders
 
-    When creating a sender, set `email.entityId` to the exact Entity ID from Knowledge Graph. When updating a sender, use the UUID from the final segment of the `name` returned by Create. Both operations require Senders write access. Updates are available for Entity senders outside the sandbox sender set.
+    Set `email.entityId` to the exact Entity ID from Knowledge Graph. Create adds a sender when the Entity has none, or updates its existing sender and preserves its UUID. Different Entities may use the same From address. You can also update a sender using the UUID from the final segment of its `name`. Both operations require Senders write access to the Entity. For user-scoped access, View Email permission is not required. Updates are available for Entity senders outside the sandbox sender set.
+
+    On Create, omitting `replyTo` preserves the existing address and display name; an empty `replyTo` clears them. An equivalent REQUIRED retry preserves verification state and does not send another verification email. To request a new verification email for a pending sender, use Update. Eligible `SENDER_VERIFICATION_MODE_SKIP` verifies a pending sender without sending an email; SKIP requires an active, provider-verified domain and is unavailable for sandbox accounts.
 
     ## Response Format
 
@@ -32,13 +34,13 @@ paths:
     post:
       summary: 'Senders: Create'
       description: |-
-        Creates an email sender for a Knowledge Graph Entity.
+        Creates an email sender for a Knowledge Graph Entity, or updates the existing sender for that Entity while preserving its UUID. Requires Senders write access to the account and Entity. For user-scoped access, View Email permission is not required.
 
-        Provide `email.emailAddress` and set `email.entityId` to the exact Entity ID from Knowledge Graph. Account-level sender creation is not supported through this API. You can also provide a reply-to address and display name.
+        Provide `email.emailAddress` and set `email.entityId` to the exact Entity ID from Knowledge Graph. Account-level sender creation is not supported through this API. You can also provide a reply-to address and display name. When updating, omitting `replyTo` preserves both fields; an empty `replyTo` clears them.
 
-        The default `verificationMode` is `SENDER_VERIFICATION_MODE_REQUIRED`. Complete the verification email flow when the response status is pending. `SENDER_VERIFICATION_MODE_SKIP` requires an active, provider-verified domain and is unavailable for sandbox accounts. Both modes validate the sender's ownership and uniqueness.
+        The default `verificationMode` is `SENDER_VERIFICATION_MODE_REQUIRED`. Complete the verification email flow when the response status is pending. `SENDER_VERIFICATION_MODE_SKIP` requires an active, provider-verified domain and is unavailable for sandbox accounts. Different Entities may use the same From address.
 
-        A verified sender must still meet domain and sending requirements when used by a campaign. This method creates a sender; it does not update an existing sender or provide a request ID for duplicate detection.
+        A verified sender must still meet domain and sending requirements when used by a campaign. An equivalent REQUIRED retry preserves verification state and does not send another verification email. A pending sender can instead be verified with eligible SKIP, or sent a new verification email via Update.
       operationId: YextEmail_CreateSender
       responses:
         '200':

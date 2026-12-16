@@ -1979,8 +1979,10 @@
           "CONTACT_LIST_RULE_OPERATOR_LESS_THAN",
           "CONTACT_LIST_RULE_OPERATOR_LESS_THAN_OR_EQUAL",
           "CONTACT_LIST_RULE_OPERATOR_IS_EMPTY",
-          "CONTACT_LIST_RULE_OPERATOR_IS_NOT_EMPTY"
+          "CONTACT_LIST_RULE_OPERATOR_IS_NOT_EMPTY",
+          "CONTACT_LIST_RULE_OPERATOR_MATCHES_MONTH_AND_DAY"
         ],
+        "description": " - CONTACT_LIST_RULE_OPERATOR_MATCHES_MONTH_AND_DAY: Scheduled audience only. Compare a custom date's month and day to the occurrence date. February 29 matches only on February 29.",
         "title": "contactsContactListRuleOperator"
       },
       "contactsContactListRuleDateUnit": {
