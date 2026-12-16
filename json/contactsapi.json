@@ -1621,6 +1621,12 @@
                       "phoneRegion": {
                         "type": "string",
                         "description": "Input-only phone parsing region, for example US. Not returned in responses."
+                      },
+                      "version": {
+                        "type": "string",
+                        "format": "int64",
+                        "description": "Revision of the contact. Use as expectedVersion to reject intervening changes.",
+                        "readOnly": true
                       }
                     },
                     "description": "Public contact contracts use Knowledge Graph external entity IDs. Internal Contacts RPCs and persisted records continue to use numeric entity IDs.",
@@ -1833,6 +1839,129 @@
             }
           }
         ],
+        "tags": [
+          "Contacts"
+        ],
+        "security": [
+          {
+            "api-key": []
+          },
+          {
+            "api_key": []
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "account",
+          "in": "path",
+          "required": true,
+          "description": "External account ID, or `me` for the credential's own account.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "contact",
+          "in": "path",
+          "required": true,
+          "description": "Yext-assigned resource UUID.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/v2/accounts/{account}/contacts/{contact}:move": {
+      "post": {
+        "summary": "Contacts: Move",
+        "description": "Moves a contact to another Entity in this account. Requires contact management access to both Entities. For an archived contact, list with deletedOnly=true, match the source and external ID to find its UUID, and set reactivateArchived=true.\n\nOmit expectedVersion to move the latest version if the contact still belongs to the source Entity. This accepts intervening edits, including moves away and back. To reject such changes, supply the positive version returned by Get or List, for example \"4\".\n\nThe UUID, external identity and profile stay with the contact. Static list memberships are removed. Smart Lists evaluate the new Entity. Existing campaign participation does not transfer. Email deliveries already captured may finish. A saved schedule alone is not a capture.\n\nRetry an uncertain result with the identical request and requestId. Retries return the original receipt. Changing or adding expectedVersion requires a new requestId. Destination conflicts are never merged.",
+        "operationId": "Contacts_PublicMoveContact",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Contacts_PublicMoveContactResponse",
+                  "type": "object",
+                  "required": [
+                    "meta",
+                    "response"
+                  ],
+                  "properties": {
+                    "meta": {
+                      "$ref": "#/components/schemas/ApiMeta"
+                    },
+                    "response": {
+                      "$ref": "#/components/schemas/contactsPublicMoveContactResponse"
+                    }
+                  }
+                },
+                "examples": {
+                  "response": {
+                    "value": {
+                      "meta": {
+                        "uuid": "7b4b7f0f-17cf-4bec-81b0-97a729f25e54",
+                        "errors": []
+                      },
+                      "response": {
+                        "name": "accounts/514581/contacts/019a1234-5678-7000-8000-000000000001",
+                        "uid": "019a1234-5678-7000-8000-000000000001",
+                        "entityId": "branch-nyc-002",
+                        "version": "5",
+                        "movedAt": "2026-10-26T15:31:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred. See `meta.errors` for the error code and message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "v",
+            "in": "query",
+            "required": true,
+            "description": "API version date in YYYYMMDD format. Use one fixed date for your integration; supply this parameter once per request.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{8}$",
+              "default": "20240401"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ContactsPublicMoveContactBody"
+                  }
+                ],
+                "example": {
+                  "sourceEntityId": "branch-nyc-001",
+                  "destinationEntityId": "branch-nyc-002",
+                  "requestId": "f387fbb9-7279-4adb-b5e2-638ecb06391a",
+                  "reactivateArchived": false
+                }
+              }
+            }
+          },
+          "required": true
+        },
         "tags": [
           "Contacts"
         ],
@@ -2495,6 +2624,12 @@
           "phoneRegion": {
             "type": "string",
             "description": "Input-only phone parsing region, for example US. Not returned in responses."
+          },
+          "version": {
+            "type": "string",
+            "format": "int64",
+            "description": "Revision of the contact. Use as expectedVersion to reject intervening changes.",
+            "readOnly": true
           }
         },
         "description": "Public contact contracts use Knowledge Graph external entity IDs. Internal Contacts RPCs and persisted records continue to use numeric entity IDs.",
@@ -2517,6 +2652,63 @@
           }
         },
         "title": "contactsPublicListContactsResponse"
+      },
+      "ContactsPublicMoveContactBody": {
+        "type": "object",
+        "properties": {
+          "sourceEntityId": {
+            "type": "string",
+            "description": "Current Knowledge Graph Entity ID, including for an archived contact."
+          },
+          "destinationEntityId": {
+            "type": "string",
+            "description": "New Knowledge Graph Entity ID in the same account."
+          },
+          "expectedVersion": {
+            "type": "string",
+            "format": "int64",
+            "description": "Omit to move the latest version. If supplied, the version must be positive and match the contact's current version."
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Unique UUID for this operation. Repeat it only for an identical retry."
+          },
+          "reactivateArchived": {
+            "type": "boolean",
+            "description": "Set to true to reactivate an archived contact directly at its destination."
+          }
+        },
+        "required": [
+          "sourceEntityId",
+          "destinationEntityId",
+          "requestId"
+        ],
+        "title": "ContactsPublicMoveContactBody"
+      },
+      "contactsPublicMoveContactResponse": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "format": "int64"
+          },
+          "movedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "description": "Receipt for the original move, even if the contact has since changed.",
+        "title": "contactsPublicMoveContactResponse"
       }
     }
   }
