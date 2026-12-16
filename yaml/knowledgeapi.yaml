@@ -89611,7 +89611,9 @@ paths:
       summary: 'Listing Admin: Invite'
       description: |
         Sends invitations to new listing admins for entities in an account.
-        For Google Business Profile listings, the admins will be given owner-level access.
+        For Google Business Profile listings, use `role` to invite each admin as an `OWNER` or a `MANAGER`.
+        If `role` is omitted, the invitation grants owner-level access. If the invitee is already an admin
+        or has a pending invitation, the response returns their existing role.
       responses:
         '200':
           $ref: '#/components/responses/InviteAdminsResponse'
@@ -122581,6 +122583,14 @@ components:
         adminEmail:
           type: string
           description: Email of the admin to be invited.
+        role:
+          type: string
+          description: Role to grant when the invitee accepts the invitation.
+          enum:
+            - OWNER
+            - MANAGER
+          default: OWNER
+          example: MANAGER
     EntityListing:
       type: object
       properties:
