@@ -1340,13 +1340,15 @@ paths:
     post:
       summary: 'Contacts: Move'
       description: |-
-        Moves a contact to another Entity in this account. Requires contact management access to both Entities. For an archived contact, list with deletedOnly=true, match the source and external ID to find its UUID, and set reactivateArchived=true.
+        Moves a contact to another Entity in this account. Requires contact management access to both Entities. For an archived contact, use its UUID and set reactivateArchived=true. If you need the UUID, list contacts with deletedOnly=true. Use the source and external ID when available. An email address alone may match several contacts.
 
         Omit expectedVersion to move the latest version if the contact still belongs to the source Entity. This accepts intervening edits, including moves away and back. To reject such changes, supply the positive version returned by Get or List, for example "4".
 
         The UUID, external identity and profile stay with the contact. Static list memberships are removed. Smart Lists evaluate the new Entity. Existing campaign participation does not transfer. Email deliveries already captured may finish. A saved schedule alone is not a capture.
 
-        Retry an uncertain result with the identical request and requestId. Retries return the original receipt. Changing or adding expectedVersion requires a new requestId. Destination conflicts are never merged.
+        Active or archived contacts at the destination may share the same email address, even without external IDs. The move leaves those contacts unchanged.
+
+        Retry an uncertain result with the identical request and requestId. Retries return the original receipt. Changing or adding expectedVersion requires a new requestId.
       operationId: Contacts_PublicMoveContact
       responses:
         '200':
